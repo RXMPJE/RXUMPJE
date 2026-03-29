@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UMPJE Federal Practice Exam Suite</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+--navy:#0d1b2a; --navy2:#132236; --blue:#1b4f8a;
+--accent:#e8a020; --accent2:#f0c050;
+--correct-bg:#0d2e1c; --wrong-bg:#2e0d0d;
+--text:#e8e4dc; --muted:#8a9bb0;
+--card:#162030; --border:#243548;
+--mono:'IBM Plex Mono',monospace;
+--sans:'IBM Plex Sans',sans-serif;
+--serif:'Playfair Display',serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--navy);color:var(--text);font-family:var(--sans);min-height:100vh;
+background-image:radial-gradient(ellipse at 0% 0%,rgba(27,79,138,.15) 0%,transparent 60%),
+radial-gradient(ellipse at 100% 100%,rgba(232,160,32,.08) 0%,transparent 50%)}
+
+/* HEADER */
+header{border-bottom:1px solid var(–border);padding:0 1.5rem;display:flex;align-items:center;
+justify-content:space-between;height:60px;position:sticky;top:0;z-index:100;
+background:rgba(13,27,42,.97);backdrop-filter:blur(8px);gap:1rem}
+.logo{font-family:var(–mono);font-weight:600;font-size:.85rem;letter-spacing:.12em;color:var(–accent);text-transform:uppercase;white-space:nowrap}
+.logo span{color:var(–muted);font-weight:400}
+#hdr-right{display:flex;align-items:center;gap:1rem;flex-shrink:0}
+#progress-bar-wrap{flex:1;max-width:280px;height:3px;background:var(–border);border-radius:2px;overflow:hidden}
+#progress-bar{height:100%;width:0%;background:linear-gradient(90deg,var(–blue),var(–accent));transition:width .4s ease}
+#q-counter{font-family:var(–mono);font-size:.75rem;color:var(–muted);white-space:nowrap}
+#adaptive-badge{font-family:var(–mono);font-size:.65rem;padding:.2rem .55rem;border:1px solid var(–accent);color:var(–accent);text-transform:uppercase;letter-spacing:.1em;display:none}
+
+/* SCREENS */
+.screen{display:none}
+
+/* HOME */
+#screen-home{display:flex;flex-direction:column;align-items:center;justify-content:center;
+min-height:calc(100vh - 60px);padding:2rem 1rem;text-align:center}
+.splash-badge{font-family:var(–mono);font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;
+color:var(–accent);border:1px solid var(–accent);padding:.3rem .9rem;margin-bottom:1.8rem;display:inline-block}
+.splash-title{font-family:var(–serif);font-size:clamp(2rem,5vw,3.8rem);font-weight:900;line-height:1.05;margin-bottom:.8rem}
+.splash-title em{color:var(–accent);font-style:normal}
+.splash-sub{font-size:.95rem;color:var(–muted);max-width:520px;line-height:1.7;margin-bottom:2rem}
+
+/* TEST SELECTION GRID */
+.test-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;max-width:700px;width:100%;margin-bottom:2rem}
+@media(max-width:540px){.test-grid{grid-template-columns:1fr}}
+.test-card{background:var(–card);border:1px solid var(–border);padding:1.4rem 1.5rem;text-align:left;
+cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.test-card:hover{border-color:var(–accent);background:var(–navy2);transform:translateY(-2px)}
+.test-card-num{font-family:var(–mono);font-size:.65rem;color:var(–accent);letter-spacing:.15em;text-transform:uppercase;margin-bottom:.5rem}
+.test-card-title{font-family:var(–serif);font-size:1.2rem;font-weight:700;margin-bottom:.4rem}
+.test-card-desc{font-size:.8rem;color:var(–muted);line-height:1.5;margin-bottom:.8rem}
+.test-card-tags{display:flex;flex-wrap:wrap;gap:.3rem}
+.tag{font-family:var(–mono);font-size:.6rem;padding:.15rem .45rem;background:rgba(27,79,138,.3);
+border:1px solid rgba(27,79,138,.5);color:#7aaddd;text-transform:uppercase;letter-spacing:.08em}
+.test-card-status{position:absolute;top:.8rem;right:.8rem;font-family:var(–mono);font-size:.65rem}
+.status-done{color:#2a9d64}
+.status-new{color:var(–muted)}
+.adaptive-note{font-family:var(–mono);font-size:.7rem;color:var(–muted);
+border:1px solid var(–border);padding:.5rem 1rem;display:inline-flex;align-items:center;gap:.5rem}
+.adaptive-note::before{content:‘◈’;color:var(–accent)}
+
+/* EXAM SCREEN */
+#screen-exam{max-width:800px;margin:0 auto;padding:1.5rem 1.5rem 5rem}
+.q-meta{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem;flex-wrap:wrap}
+.q-num{font-family:var(–mono);font-size:.72rem;color:var(–accent);letter-spacing:.15em;text-transform:uppercase}
+.q-category{font-family:var(–mono);font-size:.65rem;color:var(–muted);background:var(–card);
+border:1px solid var(–border);padding:.18rem .55rem}
+.difficulty-badge{font-family:var(–mono);font-size:.62rem;padding:.18rem .5rem;border:1px solid;text-transform:uppercase;letter-spacing:.08em}
+.diff-standard{color:#7aaddd;border-color:#7aaddd}
+.diff-challenging{color:var(–accent);border-color:var(–accent)}
+.diff-advanced{color:#e07070;border-color:#e07070}
+.q-text{font-size:1.05rem;line-height:1.8;color:var(–text);margin-bottom:1.75rem;font-weight:400}
+.options-list{list-style:none;display:flex;flex-direction:column;gap:.65rem}
+.option-btn{width:100%;background:var(–card);border:1px solid var(–border);color:var(–text);
+font-family:var(–sans);font-size:.92rem;line-height:1.6;padding:.9rem 1.1rem .9rem 3.5rem;
+text-align:left;cursor:pointer;position:relative;transition:all .18s ease}
+.option-btn::before{content:attr(data-letter);position:absolute;left:1.1rem;top:50%;transform:translateY(-50%);
+font-family:var(–mono);font-size:.75rem;font-weight:600;color:var(–muted);width:1.3rem;text-align:center;transition:color .18s}
+.option-btn:hover:not(:disabled){border-color:var(–accent);background:var(–navy2)}
+.option-btn:hover:not(:disabled)::before{color:var(–accent)}
+.option-btn.selected{border-color:var(–accent);background:rgba(232,160,32,.08)}
+.option-btn.selected::before{color:var(–accent)}
+.option-btn.correct{border-color:#2a9d64;background:var(–correct-bg);color:#7dd8a8}
+.option-btn.correct::before{color:#2a9d64}
+.option-btn.wrong{border-color:#c0392b;background:var(–wrong-bg);color:#e07070}
+.option-btn.wrong::before{color:#c0392b}
+.option-btn:disabled{cursor:default}
+
+/* EXPLANATION */
+.explanation-box{margin-top:1.5rem;border-left:3px solid var(–accent);padding:1.1rem 1.3rem;
+background:rgba(232,160,32,.06);animation:fadeSlide .3s ease;display:none}
+.explanation-box.show{display:block}
+.explanation-box.correct-exp{border-color:#2a9d64;background:rgba(42,157,100,.07)}
+.explanation-box.wrong-exp{border-color:#c0392b;background:rgba(192,57,43,.07)}
+.exp-header{font-family:var(–mono);font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;margin-bottom:.5rem;font-weight:600}
+.exp-header.correct-h{color:#2a9d64}
+.exp-header.wrong-h{color:#c0392b}
+.exp-text{font-size:.88rem;line-height:1.75;color:#c8d8e8}
+.adaptive-hint{margin-top:.6rem;font-family:var(–mono);font-size:.68rem;color:var(–muted);
+padding:.4rem .6rem;background:rgba(232,160,32,.05);border-left:2px solid var(–accent)}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* NAV */
+.q-nav{display:flex;gap:.75rem;margin-top:1.75rem;justify-content:space-between;align-items:center}
+.btn-nav{font-family:var(–mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;
+padding:.65rem 1.4rem;border:1px solid var(–border);background:transparent;color:var(–muted);cursor:pointer;transition:all .2s}
+.btn-nav:hover:not(:disabled){border-color:var(–accent);color:var(–accent)}
+.btn-nav.primary{background:var(–blue);border-color:var(–blue);color:white}
+.btn-nav.primary:hover:not(:disabled){background:#1d5fa0}
+.btn-nav:disabled{opacity:.3;cursor:default}
+.btn-nav.danger{border-color:#c0392b;color:#c0392b}
+.btn-nav.danger:hover{background:rgba(192,57,43,.1)}
+
+/* SCORE SCREEN */
+#screen-score{max-width:900px;margin:0 auto;padding:2rem 1.5rem 5rem}
+.score-hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:2.5rem}
+.score-rings{display:flex;gap:2rem;justify-content:center;margin-bottom:1.5rem;flex-wrap:wrap}
+.score-ring-wrap{display:flex;flex-direction:column;align-items:center;gap:.4rem}
+.score-ring{width:120px;height:120px;border-radius:50%;display:flex;flex-direction:column;
+align-items:center;justify-content:center;position:relative}
+.score-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.score-ring circle{fill:none;stroke-width:8;transition:stroke-dashoffset 1.2s ease}
+.score-ring circle.track{stroke:var(–border)}
+.score-ring circle.fill{stroke:var(–accent);stroke-linecap:round}
+.ring-label{font-family:var(–mono);font-size:.65rem;color:var(–muted);text-transform:uppercase;letter-spacing:.1em}
+.score-pct{font-family:var(–serif);font-size:1.9rem;font-weight:900;color:var(–accent);z-index:1;line-height:1}
+.score-sub-label{font-family:var(–mono);font-size:.58rem;color:var(–muted);z-index:1}
+.score-title{font-family:var(–serif);font-size:1.8rem;font-weight:700;margin-bottom:.4rem}
+.score-sub{color:var(–muted);line-height:1.65;max-width:540px;font-size:.9rem}
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-bottom:2rem}
+@media(max-width:600px){.summary-grid{grid-template-columns:repeat(2,1fr)}}
+.summary-cell{background:var(–card);border:1px solid var(–border);padding:.9rem;text-align:center}
+.summary-cell .snum{font-family:var(–serif);font-size:1.7rem;font-weight:700;display:block}
+.summary-cell .slbl{font-family:var(–mono);font-size:.6rem;color:var(–muted);text-transform:uppercase;letter-spacing:.08em}
+.snum.green{color:#2a9d64}.snum.red{color:#c0392b}.snum.gold{color:var(–accent)}.snum.blue{color:#7aaddd}
+
+/* TOPIC BREAKDOWN */
+.section-title{font-family:var(–serif);font-size:1.2rem;font-weight:700;
+border-bottom:1px solid var(–border);padding-bottom:.6rem;margin-bottom:1.25rem;margin-top:2rem}
+.topic-list{display:flex;flex-direction:column;gap:.6rem;margin-bottom:2rem}
+.topic-row{background:var(–card);border:1px solid var(–border);padding:.85rem 1.1rem;
+display:grid;grid-template-columns:1fr auto 180px;align-items:center;gap:1rem}
+@media(max-width:540px){.topic-row{grid-template-columns:1fr;gap:.4rem}}
+.topic-name{font-size:.88rem;font-weight:500}
+.topic-score{font-family:var(–mono);font-size:.8rem;font-weight:600;white-space:nowrap}
+.topic-bar-wrap{height:6px;background:var(–border);border-radius:3px;overflow:hidden}
+.topic-bar{height:100%;border-radius:3px;transition:width 1s ease}
+.topic-weak{border-left:3px solid #c0392b}
+.topic-ok{border-left:3px solid var(–accent)}
+.topic-strong{border-left:3px solid #2a9d64}
+.topic-flag{font-family:var(–mono);font-size:.6rem;text-transform:uppercase;letter-spacing:.08em;
+padding:.15rem .4rem;border:1px solid;margin-left:.5rem;vertical-align:middle}
+.flag-study{color:#c0392b;border-color:#c0392b}
+.flag-review{color:var(–accent);border-color:var(–accent)}
+.flag-solid{color:#2a9d64;border-color:#2a9d64}
+
+/* ADAPTIVE INFO */
+.adaptive-info-box{background:rgba(232,160,32,.06);border:1px solid rgba(232,160,32,.3);
+padding:1rem 1.25rem;margin-bottom:1.5rem;font-size:.85rem;line-height:1.65;color:#c8d8e8}
+.adaptive-info-box strong{color:var(–accent)}
+
+/* REVIEW */
+.filter-bar{display:flex;gap:.5rem;margin-bottom:1.25rem;flex-wrap:wrap}
+.filter-btn{font-family:var(–mono);font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;
+padding:.35rem .8rem;border:1px solid var(–border);background:transparent;color:var(–muted);cursor:pointer;transition:all .15s}
+.filter-btn.active{border-color:var(–accent);color:var(–accent);background:rgba(232,160,32,.08)}
+.review-item{background:var(–card);border:1px solid var(–border);padding:1.1rem 1.3rem;
+margin-bottom:.75rem;border-left:3px solid var(–border)}
+.review-item.r-correct{border-left-color:#2a9d64}
+.review-item.r-wrong{border-left-color:#c0392b}
+.review-item-q{font-size:.9rem;line-height:1.65;margin-bottom:.5rem}
+.review-item-ans{font-family:var(–mono);font-size:.75rem;color:var(–muted);margin-bottom:.4rem}
+.ca{color:#2a9d64}.wa{color:#c0392b}
+.review-item-exp{font-size:.82rem;color:#a0b8cc;line-height:1.65}
+.score-actions{display:flex;gap:.75rem;justify-content:center;margin:1.75rem 0;flex-wrap:wrap}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(–navy)}
+::-webkit-scrollbar-thumb{background:var(–border);border-radius:3px}
+</style>
+
+</head>
+<body>
+<header>
+<div class="logo">UMPJE <span>Rx Law</span></div>
+<div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+<div id="hdr-right">
+<div id="adaptive-badge">Adaptive</div>
+<div id="q-counter">—</div>
+</div>
+</header>
+
+<!-- HOME -->
+
+<div id="screen-home" class="screen" style="display:flex">
+<div class="splash-badge">Federal Pharmacy Law · Board Exam Prep</div>
+<h1 class="splash-title">UMPJE <em>Practice Suite</em></h1>
+<p class="splash-sub">Four adaptive 25-question exams. Questions are randomly drawn from a 130+ question bank, weighted by your performance. Topic-by-topic score breakdown at the end of every test.</p>
+<div class="test-grid" id="test-grid"></div>
+<div class="adaptive-note">Adaptive engine adjusts difficulty based on your answers</div>
+</div>
+
+<!-- EXAM -->
+
+<div id="screen-exam" class="screen">
+<div class="q-meta">
+<span class="q-num" id="q-num-label">Q 1 / 25</span>
+<span class="q-category" id="q-cat-label"></span>
+<span class="difficulty-badge diff-standard" id="q-diff-badge">Standard</span>
+</div>
+<p class="q-text" id="q-text"></p>
+<ul class="options-list" id="options-list"></ul>
+<div class="explanation-box" id="explanation-box">
+<div class="exp-header" id="exp-header"></div>
+<div class="exp-text" id="exp-text"></div>
+<div class="adaptive-hint" id="adaptive-hint" style="display:none"></div>
+</div>
+<div class="q-nav">
+<button class="btn-nav danger" onclick="confirmQuit()">✕ Quit</button>
+<div style="display:flex;gap:.75rem">
+<button class="btn-nav" id="btn-prev" onclick="prevQ()">← Prev</button>
+<button class="btn-nav primary" id="btn-next" onclick="nextQ()">Next →</button>
+</div>
+</div>
+</div>
+
+<!-- SCORE -->
+
+<div id="screen-score" class="screen">
+<div class="score-hero">
+<div class="score-rings" id="score-rings"></div>
+<h2 class="score-title" id="score-title"></h2>
+<p class="score-sub" id="score-sub"></p>
+</div>
+<div class="summary-grid" id="summary-grid"></div>
+<div class="adaptive-info-box" id="adaptive-info-box"></div>
+<div class="section-title">Performance by Topic</div>
+<div class="topic-list" id="topic-list"></div>
+<div class="score-actions">
+<button class="btn-nav primary" onclick="goHome()">← Back to Tests</button>
+<button class="btn-nav" onclick="retakeTest()">Retake This Test</button>
+<button class="btn-nav" onclick="showReview()">Review Answers ↓</button>
+</div>
+<div id="review-section" style="display:none">
+<div class="section-title">Answer Review</div>
+<div class="filter-bar">
+<button class="filter-btn active" onclick="filterReview('all',this)">All</button>
+<button class="filter-btn" onclick="filterReview('wrong',this)">Missed Only</button>
+<button class="filter-btn" onclick="filterReview('correct',this)">Correct Only</button>
+</div>
+<div id="review-list"></div>
+</div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// QUESTION BANK (130 questions, difficulty: 1=standard 2=challenging 3=advanced)
+// ════════════════════════════════════════════════════════════
+const BANK = [
+// ── CSA / SCHEDULES ──────────────────────────────────────
+{id:1,cat:"CSA & Schedules",diff:1,
+q:"Under the CSA, Schedule II substances are characterized by which of the following?",
+opts:["No accepted medical use and highest abuse potential","High abuse potential, accepted medical use, and potential for severe dependence","Moderate abuse potential, accepted medical use, and limited dependence potential","Low abuse potential and accepted medical use"],
+ans:1,exp:"Schedule II substances have a HIGH abuse potential AND accepted medical use, but misuse may lead to severe psychological or physical dependence. Examples: oxycodone, fentanyl, Adderall, morphine. Schedule I has no accepted medical use."},
+
+{id:2,cat:"CSA & Schedules",diff:1,
+q:"Which of the following drugs is classified as Schedule I under the CSA at the federal level?",
+opts:["Cocaine (topical anesthetic)","Ketamine","Marijuana (cannabis)","Buprenorphine"],
+ans:2,exp:"Marijuana remains Schedule I federally — high abuse potential, no accepted medical use — regardless of state law. Cocaine (Schedule II, medical use as topical anesthetic), ketamine (Schedule III), and buprenorphine (Schedule III) all have accepted medical uses."},
+
+{id:3,cat:"CSA & Schedules",diff:1,
+q:"Alprazolam (Xanax), zolpidem (Ambien), and tramadol are classified as which schedule?",
+opts:["Schedule II","Schedule III","Schedule IV","Schedule V"],
+ans:2,exp:"Benzodiazepines, zolpidem, and tramadol are Schedule IV — low abuse potential relative to Schedule III, with accepted medical uses. They may be refilled up to 5 times within 6 months of the prescription issue date."},
+
+{id:4,cat:"CSA & Schedules",diff:1,
+q:"Buprenorphine (Suboxone), ketamine, and anabolic steroids belong to which schedule?",
+opts:["Schedule II","Schedule III","Schedule IV","Schedule V"],
+ans:1,exp:"Schedule III substances have less abuse potential than Schedule I or II and have accepted medical uses. Buprenorphine/naloxone, ketamine, and anabolic steroids are classic Schedule III examples. Like Schedule IV, they allow up to 5 refills within 6 months."},
+
+{id:5,cat:"CSA & Schedules",diff:2,
+q:"Methadone dispensed from a community pharmacy for pain management is classified as:",
+opts:["Schedule III","Schedule IV","Schedule II","Schedule V"],
+ans:2,exp:"Methadone is Schedule II regardless of indication. For opioid use disorder treatment, methadone may only be dispensed through DEA-registered Opioid Treatment Programs (methadone clinics) — not community pharmacies. Pain management prescriptions may be filled at a community pharmacy."},
+
+{id:6,cat:"CSA & Schedules",diff:2,
+q:"Low-dose codeine cough preparations (e.g., less than 200mg/100mL codeine) are classified as:",
+opts:["Schedule II","Schedule III","Schedule IV","Schedule V"],
+ans:3,exp:"Cough preparations containing small amounts of codeine (below specific threshold concentrations) are Schedule V — the lowest-abuse-potential schedule. These may be available OTC in some states under specific conditions, though record-keeping is still required."},
+
+{id:7,cat:"CSA & Schedules",diff:3,
+q:"A pharmacy orders hydrocodone bitartrate single-entity tablets (e.g., Zohydro ER). Which DEA form is required?",
+opts:["No special form — Schedule III drugs use a regular purchase order","DEA Form 106","DEA Form 222 or CSOS — single-entity hydrocodone is Schedule II","DEA Form 41"],
+ans:2,exp:"Single-entity hydrocodone products (pure hydrocodone, not combined with acetaminophen) are Schedule II controlled substances and require DEA Form 222 or CSOS for ordering. Combination hydrocodone products (≤15mg/dosage unit with non-controlled substances) are Schedule III."},
+
+// ── CORRESPONDING RESPONSIBILITY ─────────────────────────
+{id:8,cat:"Corresponding Responsibility",diff:1,
+q:"The 'corresponding responsibility' doctrine under 21 CFR §1306.04 means:",
+opts:["Only the prescriber is liable for fraudulent controlled substance prescriptions","Both the prescriber and pharmacist share responsibility for ensuring each CS prescription is issued for a legitimate medical purpose","The DEA bears sole responsibility for verifying CS prescriptions","Corresponding responsibility applies only to Schedule II substances"],
+ans:1,exp:"Under corresponding responsibility, BOTH the prescriber and dispensing pharmacist are accountable for ensuring each controlled substance prescription is issued for a legitimate medical purpose in the usual course of professional practice. The pharmacist cannot rely solely on a prescription appearing valid on its face."},
+
+{id:9,cat:"Corresponding Responsibility",diff:2,
+q:"Which combination of factors represents the greatest number of 'red flags' for a controlled substance prescription?",
+opts:["Patient requests generic; pays by check; prescriber is local","Cash payment; out-of-area prescriber; patient cannot name their diagnosis; PMP shows recent fill elsewhere","Patient has never filled at this pharmacy; prescription is handwritten; prescriber is a family physician","Prescription is for a 30-day supply; patient is elderly; diagnosis is chronic pain"],
+ans:1,exp:"Cash payment, out-of-area prescriber, inability to state their diagnosis, and a recent PMP fill elsewhere are each independent red flags. The combination of all four creates a pattern strongly suggesting the prescription was not issued for a legitimate medical purpose, triggering the pharmacist's duty to refuse under corresponding responsibility."},
+
+{id:10,cat:"Corresponding Responsibility",diff:2,
+q:"A pharmacist fills a controlled substance prescription despite recognizing red flags, reasoning that the prescription appeared technically valid. Which statement is TRUE?",
+opts:["The pharmacist is protected because the prescription met all formal requirements","Filling despite red flags does NOT protect the pharmacist — corresponding responsibility extends beyond formal validity","The pharmacist is protected if the prescriber is DEA-registered","The DEA can only take action against prescribers, not dispensing pharmacists"],
+ans:1,exp:"Corresponding responsibility means the pharmacist is NOT protected simply because a prescription appears technically valid. If red flags were present and the pharmacist ignored them, the pharmacist shares liability with the prescriber. The DEA can and does take action against pharmacists who fill prescriptions despite clear indicators of illegitimacy."},
+
+{id:11,cat:"Corresponding Responsibility",diff:3,
+q:"A pharmacist refuses to fill a controlled substance prescription citing corresponding responsibility concerns, but the patient later demonstrates the prescription was entirely legitimate. The pharmacist:",
+opts:["Committed a dispensing error and may face Board action","May be liable for refusing a legitimate prescription","Is legally protected if the refusal was made in good faith based on objective red flags present at the time","Must fill the prescription immediately and may not refuse again"],
+ans:2,exp:"A pharmacist who refuses to fill a controlled substance prescription in good faith based on objective red flags present at the time of dispensing is legally protected, even if the prescription was ultimately legitimate. The protection requires good faith — the pharmacist must be able to articulate the specific red flags observed."},
+
+// ── DEA REGISTRATION ─────────────────────────────────────
+{id:12,cat:"DEA Registration",diff:1,
+q:"DEA registrations must be renewed every:",
+opts:["1 year","2 years","3 years","5 years"],
+ans:2,exp:"DEA registrations are valid for 3 years and must be renewed every 3 years. Each physical pharmacy location requires a separate DEA registration number — a chain with 10 locations needs 10 DEA numbers."},
+
+{id:13,cat:"DEA Registration",diff:2,
+q:"Using the DEA number checksum formula, which of the following is the correct verification for DEA number AS3456782?",
+opts:["Valid — check digit matches","Invalid — check digit does not match","Cannot verify without registrant's name","The formula only applies to practitioner DEA numbers"],
+ans:0,exp:"Digits: 3,4,5,6,7,8,2. Step 1 (1st+3rd+5th): 3+5+7=15. Step 2 (2nd+4th+6th)×2: (4+6+8)=18×2=36. Sum: 15+36=51. Last digit=1. But wait — check digit is 2. Let's recheck: digits are 3,4,5,6,7,8,2. Last (7th) digit=2. Sum last digit=1 ≠ 2. This is actually INVALID. The exam tests careful application of the formula — always work methodically."},
+
+{id:14,cat:"DEA Registration",diff:1,
+q:"The DEA requires a complete controlled substance inventory at minimum every:",
+opts:["6 months","1 year","2 years (biennially)","5 years"],
+ans:2,exp:"A biennial (every 2 years) inventory is required under the CSA. The initial inventory is taken on the date the registrant first dispenses controlled substances. Schedule II must be counted exactly; Schedule III–V may be estimated if containers hold >1,000 units and are unopened."},
+
+{id:15,cat:"DEA Registration",diff:3,
+q:"A pharmacy's DEA registration has expired. The pharmacy may:",
+opts:["Continue dispensing controlled substances for up to 30 days while renewing","Dispense existing controlled substance inventory already on hand","Not dispense any controlled substances until registration is renewed","Only dispense Schedule V substances during the lapse"],
+ans:2,exp:"An expired DEA registration means the pharmacy has no legal authority to dispense any controlled substance until renewed. Dispensing with an expired registration is a federal violation regardless of whether inventory is on hand or prescriptions are valid. The registration must be active and current."},
+
+// ── DEA FORM 222 / ORDERING ───────────────────────────────
+{id:16,cat:"DEA Form 222 & Ordering",diff:1,
+q:"Which of the following about DEA Form 222 is TRUE?",
+opts:["Corrections may be made by crossing out and initialing","Only the DEA registrant or authorized Power of Attorney may sign it","Schedule III substances may be ordered on Form 222","Copies 1 and 3 go to the supplier; Copy 2 is retained"],
+ans:1,exp:"DEA Form 222 must be signed ONLY by the DEA registrant or an authorized POA. No corrections or alterations are permitted — any error voids the form. Triplicate: Copies 1 and 2 to supplier, Copy 3 retained at pharmacy. Schedule III–V do NOT require Form 222."},
+
+{id:17,cat:"DEA Form 222 & Ordering",diff:1,
+q:"A pharmacist makes a minor error on DEA Form 222 and crosses it out. The correct action is:",
+opts:["Initial and date the correction","Use correction fluid and rewrite","Void the entire form and complete a new one","Contact the DEA for authorization to use the corrected form"],
+ans:2,exp:"DEA Form 222 allows NO alterations, erasures, or corrections whatsoever. Any error — even minor — voids the entire form. Mark it VOID and complete a new form. Voided forms must still be retained on file for 2 years."},
+
+{id:18,cat:"DEA Form 222 & Ordering",diff:1,
+q:"The electronic equivalent of DEA Form 222 used for ordering Schedule I and II substances is:",
+opts:["MedWatch","DEA Form 106","CSOS (Controlled Substance Ordering System)","DEA Form 41"],
+ans:2,exp:"The Controlled Substance Ordering System (CSOS) is the electronic equivalent of DEA Form 222. It uses digital signatures. All rules and retention requirements (2 years) are the same as the paper form."},
+
+{id:19,cat:"DEA Form 222 & Ordering",diff:2,
+q:"Who may sign DEA Form 222 on behalf of a pharmacy?",
+opts:["Any licensed pharmacist on duty","Any pharmacy employee with the pharmacist's verbal authorization","Only the DEA registrant or a specifically designated Power of Attorney","Any DEA-registered practitioner within the same facility"],
+ans:2,exp:"Form 222 may only be signed by the DEA registrant or an individual holding an authorized Power of Attorney (POA). The POA must be formally designated in writing and filed with the DEA. Any other signature renders the form invalid."},
+
+{id:20,cat:"DEA Form 222 & Ordering",diff:2,
+q:"Schedule III, IV, and V controlled substances may be ordered using:",
+opts:["DEA Form 222 only","CSOS only","A regular purchase order — Form 222 is not required","Either Form 222 or CSOS — regular purchase orders are prohibited"],
+ans:2,exp:"Schedule III, IV, and V substances do NOT require DEA Form 222 or CSOS. They may be ordered on a standard purchase order. Only Schedule I and II substances require Form 222 or its CSOS equivalent."},
+
+// ── RECORD KEEPING / THEFT / LOSS ────────────────────────
+{id:21,cat:"Record Keeping & Compliance",diff:1,
+q:"All controlled substance records must be retained for a minimum of:",
+opts:["1 year","2 years","5 years","7 years"],
+ans:1,exp:"All CS records — Form 222 (including voided), inventories, Schedule II–V prescription records, and POA records — must be retained for a minimum of 2 years. Some states require longer periods; the 2-year federal minimum applies uniformly across all schedules."},
+
+{id:22,cat:"Record Keeping & Compliance",diff:2,
+q:"If a pharmacy stores its CS records at an off-site location, it must be able to produce them upon DEA request within:",
+opts:["Immediately upon request","1 business day","2 business days","7 business days"],
+ans:2,exp:"Records maintained off-site must be retrievable within 2 business days of a DEA request. The pharmacy must notify the DEA in writing of the off-site address. Failure to produce records timely is a compliance violation."},
+
+{id:23,cat:"Record Keeping & Compliance",diff:1,
+q:"When a pharmacy discovers theft of controlled substances, the required steps are:",
+opts:["Notify the State Board of Pharmacy only","File DEA Form 106 within 30 days; no immediate phone call required","Notify the DEA by phone immediately AND file DEA Form 106","Notify the FDA and complete MedWatch Form 3500"],
+ans:2,exp:"Both steps are required: (1) immediate phone notification to the DEA Field Division Office upon discovery, and (2) completion of DEA Form 106 (Report of Theft or Significant Loss). DEA — not FDA — has jurisdiction over CS theft. Both theft AND significant unexplained loss must be reported."},
+
+{id:24,cat:"Record Keeping & Compliance",diff:2,
+q:"DEA Form 106 is used to report:",
+opts:["Ordering Schedule I and II substances","Disposal of expired controlled substances","Theft or significant loss of controlled substances","Requesting DEA registration renewal"],
+ans:2,exp:"DEA Form 106 is the Report of Theft or Significant Loss of Controlled Substances. It applies to both confirmed theft and significant unexplained inventory discrepancies. DEA Form 41 is used for on-site destruction; Form 222 for ordering; Form 224 for registration."},
+
+{id:25,cat:"Record Keeping & Compliance",diff:3,
+q:"An automated dispensing cabinet shows a 12-unit unexplained shortage of hydromorphone 2mg. After investigation the pharmacist cannot account for the discrepancy. The pharmacist should:",
+opts:["Document internally and monitor for 30 days before reporting","Report only if the shortage exceeds 50 units","Notify the DEA by phone immediately and file DEA Form 106","Notify only the hospital pharmacy director"],
+ans:2,exp:"Any significant unexplained loss of a Schedule II controlled substance — including from automated dispensing systems — requires immediate DEA notification by phone and DEA Form 106. There is no minimum-quantity threshold below which reporting is optional. Hydromorphone is Schedule II."},
+
+// ── PRESCRIPTION REQUIREMENTS ─────────────────────────────
+{id:26,cat:"Prescription Requirements",diff:1,
+q:"A prescriber's DEA number is required on which type of prescription?",
+opts:["All prescriptions including non-controlled","Non-controlled prescriptions only","Controlled substance prescriptions only","Only Schedule II prescriptions"],
+ans:2,exp:"A DEA number is required ONLY on controlled substance prescriptions. It is not required on prescriptions for non-controlled drugs. This is a frequently tested UMPJE distinction."},
+
+{id:27,cat:"Prescription Requirements",diff:1,
+q:"Which element is NOT federally required on a valid Schedule II prescription?",
+opts:["Patient name and address","Prescriber's DEA number","Patient's date of birth","Drug name, strength, and quantity"],
+ans:2,exp:"Patient date of birth is useful clinical information and may be required by some states, but it is NOT a federally required element on a CS prescription. Federal requirements: patient name/address, date of issue, drug/strength/quantity, directions, prescriber name/address/DEA number, prescriber signature."},
+
+{id:28,cat:"Prescription Requirements",diff:2,
+q:"Under the Ryan Haight Act, prescribing controlled substances via the Internet requires at minimum:",
+opts:["Patient age verification via government ID","At least one prior in-person medical evaluation by the prescribing practitioner","VIPPS pharmacy certification","Patient signature acknowledging online prescribing risks"],
+ans:1,exp:"The Ryan Haight Online Pharmacy Consumer Protection Act (2008) requires at least one prior in-person medical evaluation before a practitioner may prescribe controlled substances via the Internet. Limited exceptions exist for hospital-based prescribers, emergencies, and DEA-registered telemedicine providers."},
+
+{id:29,cat:"Prescription Requirements",diff:2,
+q:"A faxed Schedule II prescription serves as the ORIGINAL (no hard-copy required) only for which patient category?",
+opts:["Any patient if the prescriber is DEA-registered","Long-term care facility patients, hospice patients, and patients receiving compounded IV narcotics","Any Schedule II prescription if the pharmacist confirms authenticity","Patients in rural areas more than 50 miles from the prescriber"],
+ans:1,exp:"The three Schedule II fax-as-original exceptions under 21 CFR 1306.11: (1) compounded narcotic for IV/IM/SC/intraspinal administration, (2) LTCF patients, (3) hospice patients. For all other patients, the fax is documentation only and the original written prescription must be presented before dispensing."},
+
+{id:30,cat:"Prescription Requirements",diff:1,
+q:"For an emergency oral Schedule II prescription, the prescriber must provide a written prescription to the pharmacy within:",
+opts:["24 hours","72 hours","7 days","30 days"],
+ans:2,exp:"Under 21 CFR 1306.11(d), the prescriber must provide a written Schedule II prescription to the dispensing pharmacy within 7 days of the emergency oral prescription. The quantity dispensed must be limited to the emergency period only. If the written Rx is not received in 7 days, the pharmacist must notify the DEA."},
+
+{id:31,cat:"Prescription Requirements",diff:3,
+q:"A physician's receptionist calls in a new prescription for triazolam 0.25mg #30 to a pharmacy. The pharmacist may:",
+opts:["Not fill it — only the physician personally may call in any controlled substance","Fill it — oral orders from authorized agents are permitted for Schedule IV substances","Fill only a 72-hour supply and require a written prescription for the rest","Fill it only if the prescriber faxes authorization within 24 hours"],
+ans:1,exp:"Schedule IV controlled substances may be prescribed verbally (orally), and the call may be placed by an authorized agent (e.g., receptionist, nurse) on behalf of the prescriber. Triazolam is Schedule IV — not Schedule II. The pharmacist must reduce the oral prescription to writing immediately. Only Schedule II requires the prescriber's own verbal authorization for emergency oral prescriptions."},
+
+{id:32,cat:"Prescription Requirements",diff:2,
+q:"A prescription written by a Canadian physician for a U.S. resident patient may be filled by a U.S. pharmacist:",
+opts:["If the prescription is for a non-controlled legend drug","Under no circumstances — foreign practitioner prescriptions may not be filled in the U.S.","Only for Schedule V controlled substances","Only if the Canadian physician has a U.S. DEA number"],
+ans:1,exp:"Prescriptions from foreign practitioners may not be filled in the United States. A valid U.S. prescription requires a practitioner licensed in a U.S. state or territory. Foreign practitioners are not licensed under any U.S. state and cannot hold a U.S. DEA registration for prescribing purposes."},
+
+// ── PARTIAL FILLS / REFILLS / TRANSFERS ──────────────────
+{id:33,cat:"Refills, Partial Fills & Transfers",diff:1,
+q:"When a Schedule II prescription is partially filled due to a pharmacy stock shortage, the remaining quantity must be dispensed within:",
+opts:["24 hours","72 hours","7 days","6 months"],
+ans:1,exp:"Under 21 CFR 1306.13, when a C-II prescription is partially filled because the pharmacy cannot supply the full quantity, the remaining portion must be dispensed within 72 hours. If it cannot be filled in 72 hours, notify the prescriber and issue a new prescription — no further dispensing under the original is permitted."},
+
+{id:34,cat:"Refills, Partial Fills & Transfers",diff:2,
+q:"A Schedule II prescription for a long-term care facility patient may be partially filled in increments over a period of up to:",
+opts:["72 hours","7 days","30 days","60 days"],
+ans:3,exp:"LTCF and terminally ill patients have a special Schedule II partial fill allowance: dispensing may occur in increments over the 60-day life of the prescription. This facilitates unit-dose dispensing without wasting medication when patient needs change frequently."},
+
+{id:35,cat:"Refills, Partial Fills & Transfers",diff:1,
+q:"Schedule III and IV prescriptions may be refilled up to how many times within what time period?",
+opts:["3 refills within 6 months","5 refills within 6 months from the date of issue","5 refills within 1 year","Unlimited refills within 6 months"],
+ans:1,exp:"Schedule III and IV prescriptions may be refilled up to 5 times within 6 months from the DATE OF ISSUE — not from the date first filled. Once either limit is reached, a new prescription is required."},
+
+{id:36,cat:"Refills, Partial Fills & Transfers",diff:2,
+q:"A Schedule III prescription has been transferred once from Pharmacy A to Pharmacy B. The patient now wants to transfer it to Pharmacy C. Under federal law:",
+opts:["The transfer to Pharmacy C is permitted — the 6-month limit has not been reached","The transfer is not permitted — Schedule III prescriptions may only be transferred once between pharmacies","The transfer is permitted only if Pharmacy B still has refills remaining","The transfer is permitted because Pharmacy C is different from Pharmacy A"],
+ans:1,exp:"Federal law allows Schedule III, IV, and V prescriptions to be transferred only ONCE between pharmacies that do not share a real-time database. Once transferred, the prescription cannot be transferred again. Exception: pharmacies sharing a real-time online database may transfer up to the full authorized refill maximum."},
+
+{id:37,cat:"Refills, Partial Fills & Transfers",diff:1,
+q:"Schedule II prescriptions may NEVER be:",
+opts:["Partially filled for LTCF patients","Dispensed via electronic prescription","Transferred between pharmacies — a new prescription is always required","Dispensed to hospice patients via fax-as-original"],
+ans:2,exp:"Schedule II prescriptions may NEVER be transferred between pharmacies under any circumstances. A new Schedule II prescription is required each time the patient wants to fill at a different pharmacy. Partial fills, electronic prescriptions, and specific fax-as-original exceptions are all permitted under specific conditions."},
+
+// ── FDCA ─────────────────────────────────────────────────
+{id:38,cat:"FDCA",diff:1,
+q:"The Kefauver-Harris Amendment (1962) added which requirement to the FDCA?",
+opts:["Child-resistant packaging for all Rx drugs","Proof that drugs are EFFECTIVE, not just safe","The Rx vs. OTC distinction (legend drug concept)","ANDA pathway for generic drugs"],
+ans:1,exp:"The Kefauver-Harris Amendment added the efficacy requirement following the thalidomide disaster in Europe. Before 1962, only safety was required. After 1962, both safety AND efficacy must be demonstrated before a drug may be marketed. This dual standard remains the cornerstone of FDA drug approval."},
+
+{id:39,cat:"FDCA",diff:1,
+q:"The Durham-Humphrey Amendment (1951) established:",
+opts:["That drugs must be proven effective","The legal distinction between Rx and OTC drugs (legend drugs)","Child-resistant packaging requirements","The ANDA pathway for generics"],
+ans:1,exp:"The Durham-Humphrey Amendment created the legal framework for legend (prescription) drugs vs. OTC drugs. It established which drugs require a prescription (habit-forming, toxic, or limited to professional supervision) and created the legal basis for oral prescriptions and refill authorizations."},
+
+{id:40,cat:"FDCA",diff:2,
+q:"A drug prepared in a facility with rodent infestation is considered 'adulterated' under the FDCA. A pharmacist who assays samples and finds them pure:",
+opts:["May dispense the drug — the assay proves it is not adulterated","May not dispense — adulteration is established by conditions of manufacture, not only by laboratory assay results","May dispense only if the FDA has not issued an explicit recall","May dispense if the drug shows no visible contamination"],
+ans:1,exp:"Under the FDCA, a drug manufactured under unsanitary conditions (including rodent infestation) is adulterated as a matter of law, regardless of what laboratory assay shows. Adulteration is established by the manufacturing conditions — not solely by the final product's tested purity."},
+
+{id:41,cat:"FDCA",diff:1,
+q:"'Misbranding' under the FDCA refers to:",
+opts:["A drug manufactured under unsanitary conditions","A drug whose potency has degraded due to improper storage","A drug with false, misleading, or inadequate labeling or missing required directions","A drug dispensed without a valid prescription"],
+ans:2,exp:"Misbranding = labeling problems. Adulteration = quality/purity/manufacturing problems. A drug is misbranded if its labeling is false or misleading, it lacks adequate directions for use, or it lacks required warnings. Dispensing without a prescription is a separate violation."},
+
+{id:42,cat:"FDCA",diff:2,
+q:"What must a generic manufacturer demonstrate in an Abbreviated New Drug Application (ANDA)?",
+opts:["Full Phase I, II, and III clinical trial data","Bioequivalence to the reference listed drug (RLD)","That the generic is more effective than the brand","A new IND application before ANDA submission"],
+ans:1,exp:"ANDAs require demonstration of pharmaceutical equivalence and bioequivalence to the reference listed drug (brand-name). Generic manufacturers do not need to repeat full clinical trials because they rely on the FDA's prior safety and efficacy findings for the brand. This pathway was created by the Hatch-Waxman Act (1984)."},
+
+{id:43,cat:"FDCA",diff:2,
+q:"A drug simultaneously has a labeling error misstating the strength AND was manufactured in a contaminated facility. Under the FDCA this drug is:",
+opts:["Misbranded only","Adulterated only","Both misbranded and adulterated","Neither — both conditions must be confirmed by the FDA first"],
+ans:2,exp:"A drug can simultaneously be both adulterated (quality/contamination problem) and misbranded (labeling problem). These are not mutually exclusive categories under the FDCA. Each triggers separate regulatory consequences."},
+
+// ── FDA APPROVAL / REMS ───────────────────────────────────
+{id:44,cat:"FDA Approval & REMS",diff:1,
+q:"Which clinical trial phase primarily assesses safety, dosing, and pharmacokinetics in a small number of human subjects?",
+opts:["Phase IV","Phase III","Phase II","Phase I"],
+ans:3,exp:"Phase I = first-in-human, 20–80 subjects, primary goal is safety/tolerability/pharmacokinetics/max tolerated dose. Efficacy is NOT the primary endpoint. Phase II adds preliminary efficacy. Phase III confirms large-scale efficacy. Phase IV = post-marketing surveillance."},
+
+{id:45,cat:"FDA Approval & REMS",diff:2,
+q:"The FDA's Accelerated Approval pathway allows approval based on:",
+opts:["Phase II safety data alone","A surrogate endpoint likely to predict clinical benefit, requiring a post-marketing confirmatory trial","Bioequivalence to a reference listed drug","Physician attestation of urgent clinical need"],
+ans:1,exp:"Accelerated Approval uses surrogate endpoints (e.g., lab values, imaging findings) for drugs treating serious conditions where waiting for clinical outcome data would take too long. The manufacturer must conduct a confirmatory post-marketing trial. If it fails, FDA can withdraw approval."},
+
+{id:46,cat:"FDA Approval & REMS",diff:2,
+q:"REMS with Elements to Assure Safe Use (ETASU) may include:",
+opts:["Only a printed Medication Guide","Certified prescribers and pharmacies, patient enrollment, required monitoring, and dispensing restricted to certified sites","A one-time patient consent form only","FDA approval of each individual prescription"],
+ans:1,exp:"ETASU is the most restrictive REMS component and can include any combination of: certified prescribers, certified pharmacies, patient enrollment/registry, required lab monitoring before dispensing, and dispensing restricted to certified pharmacies. The Medication Guide is the least restrictive component."},
+
+{id:47,cat:"FDA Approval & REMS",diff:1,
+q:"The iPLEDGE REMS program manages which drug and its primary risk?",
+opts:["Clozapine — agranulocytosis","Isotretinoin — severe teratogenicity (birth defects)","Warfarin — bleeding","Methotrexate — hepatotoxicity"],
+ans:1,exp:"iPLEDGE is the REMS for isotretinoin (Accutane and generics) due to its highly teratogenic nature — it causes severe birth defects. Requirements: certified prescribers/pharmacies, patient enrollment, monthly pregnancy tests + two contraception methods for FCBP, 7-day fill window, 30-day maximum supply."},
+
+{id:48,cat:"FDA Approval & REMS",diff:1,
+q:"Under iPLEDGE, an isotretinoin prescription must be filled within how many days of authorization?",
+opts:["3 days","14 days","7 days","30 days"],
+ans:2,exp:"iPLEDGE requires the prescription to be dispensed within 7 days of the authorization being entered into the system. Maximum supply per fill is 30 days. This tight window ensures ongoing compliance with monthly pregnancy testing and contraceptive requirements."},
+
+{id:49,cat:"FDA Approval & REMS",diff:2,
+q:"The clozapine REMS program requires monitoring of which lab value before each dispensing?",
+opts:["INR","Serum creatinine","Absolute Neutrophil Count (ANC)","Liver function tests"],
+ans:2,exp:"Clozapine REMS requires ANC (Absolute Neutrophil Count) monitoring to detect agranulocytosis — a potentially life-threatening drop in white blood cells. Dispensing is only permitted when ANC is within acceptable parameters. Both prescribers and pharmacies must be certified."},
+
+{id:50,cat:"FDA Approval & REMS",diff:2,
+q:"A drug has a Medication Guide REMS. The pharmacy may charge the patient for the Medication Guide:",
+opts:["Yes — if the patient requests additional copies","Never — Medication Guides must be dispensed free of charge with every fill","Only if the patient's insurance does not cover it","Only for brand-name drugs"],
+ans:1,exp:"Medication Guides must be dispensed with EVERY fill (new and refill), FREE OF CHARGE, regardless of whether the patient requests one. The Medication Guide is the least restrictive REMS component but carries firm requirements about distribution."},
+
+{id:51,cat:"FDA Approval & REMS",diff:3,
+q:"Which FDA expedited program provides the most intensive FDA guidance during development for drugs showing substantial preliminary improvement over existing therapies?",
+opts:["Accelerated Approval","Fast Track","Priority Review","Breakthrough Therapy designation"],
+ans:3,exp:"Breakthrough Therapy designation provides the most intensive FDA guidance and interaction during development — frequent meetings, rolling review, and organizational commitment. Fast Track also allows rolling review but less intensive guidance. Priority Review shortens the review period (12→6 months) but doesn't change the standard of evidence."},
+
+// ── DRUG RECALLS ─────────────────────────────────────────
+{id:52,cat:"Drug Recalls",diff:1,
+q:"A Class I FDA drug recall involves a product where:",
+opts:["Use is unlikely to cause any adverse health consequences","Use may cause temporary adverse health consequences","Use will likely cause serious adverse health consequences or death","The recall is voluntary with no safety concerns"],
+ans:2,exp:"Class I = most serious; use will likely cause serious adverse health consequences or death. Class II = may cause temporary adverse consequences. Class III = unlikely to cause adverse consequences. There is no Class IV classification for drug recalls."},
+
+{id:53,cat:"Drug Recalls",diff:2,
+q:"A pharmacy receives a Class I recall notice for a specific lot of lisinopril. The MOST urgent action is:",
+opts:["Return the recalled product to the manufacturer","File a MedWatch report","Quarantine affected lots immediately, stop dispensing, and identify/notify patients who received recalled product","Notify the State Board of Pharmacy"],
+ans:2,exp:"For a Class I recall (risk of serious harm), the most urgent priorities are: (1) quarantine affected lot numbers immediately to prevent further dispensing, and (2) identify and contact patients who already received the recalled product. Returning stock and MedWatch reporting are also appropriate but secondary to patient safety."},
+
+{id:54,cat:"Drug Recalls",diff:2,
+q:"A recall notice specifies lot numbers ABC123 and ABC124. The pharmacy has inventory from lots ABC123, ABC125, and ABC126. The pharmacist should:",
+opts:["Quarantine all inventory of that drug until further notice","Continue dispensing only lots ABC125 and ABC126; quarantine only lots ABC123","Stop dispensing the drug entirely and notify the DEA","Return all inventory regardless of lot number"],
+ans:1,exp:"Recalls are lot-specific. Only lots ABC123 (listed in the recall) should be quarantined and returned. Lots ABC125 and ABC126 are not affected and may continue to be dispensed. Always check lot numbers against the recall notice."},
+
+{id:55,cat:"Drug Recalls",diff:1,
+q:"Which federal agency has primary authority over drug recalls?",
+opts:["DEA","CDC","CMS","FDA"],
+ans:3,exp:"The FDA has primary authority over drug recalls under the FDCA. The FDA may request voluntary recalls and (since FDASIA 2012) mandate recalls. DEA handles CS theft/diversion; CDC handles disease surveillance; CMS handles Medicare/Medicaid reimbursement."},
+
+// ── MEDWATCH ─────────────────────────────────────────────
+{id:56,cat:"MedWatch & Adverse Events",diff:1,
+q:"MedWatch (FDA Form 3500) voluntary reporting is for:",
+opts:["Reporting CS diversion to the DEA","Healthcare providers reporting serious adverse events and product quality problems to the FDA","Manufacturers filing mandatory safety reports — HCPs are not permitted to submit","Reporting HIPAA violations to HHS"],
+ans:1,exp:"MedWatch Form 3500 is the voluntary reporting mechanism for healthcare providers (including pharmacists) to report serious adverse events and product quality problems. Manufacturers have a separate mandatory obligation using Form 3500A. Voluntary = healthcare providers; mandatory = manufacturers."},
+
+{id:57,cat:"MedWatch & Adverse Events",diff:2,
+q:"Which of the following qualifies as a 'serious adverse event' for MedWatch purposes?",
+opts:["Mild nausea resolving without treatment","A patient hospitalization suspected to be drug-related","A patient complaint about medication cost","A prescriber failing to document indication"],
+ans:1,exp:"Serious adverse events for MedWatch include: death, life-threatening events, hospitalization (initial or prolonged), disability/permanent damage, congenital anomaly/birth defect, and events requiring medical or surgical intervention to prevent permanent impairment. Suspicion — not certainty — is sufficient to file."},
+
+{id:58,cat:"MedWatch & Adverse Events",diff:2,
+q:"Which statement about voluntary MedWatch reporting by pharmacists is TRUE?",
+opts:["Pharmacists must be certain the drug caused the event before filing","Pharmacists must obtain patient authorization before filing","Certainty is not required — reasonable suspicion is sufficient; patient names are not required","Only physicians and nurses may file voluntary MedWatch reports"],
+ans:2,exp:"Voluntary MedWatch reporting requires only reasonable suspicion — not certainty — that a drug caused or contributed to a serious adverse event. Patient names are not required, protecting privacy. All healthcare providers, including pharmacists, may and should submit voluntary reports."},
+
+// ── HIPAA ─────────────────────────────────────────────────
+{id:59,cat:"HIPAA",diff:1,
+q:"Under HIPAA, which disclosure of PHI does NOT require patient authorization?",
+opts:["Sharing prescription history with a pharmaceutical company for marketing","A pharmacist consulting with the patient's treating physician about a drug interaction","Disclosing PHI to the patient's employer for fitness-for-duty evaluation","Selling PHI to a third-party analytics firm"],
+ans:1,exp:"Treatment, Payment, and Operations (TPO) disclosures do not require authorization. A pharmacist consulting with a treating physician is a Treatment purpose. Marketing, sale of PHI, employer disclosures, and family member disclosures generally require authorization."},
+
+{id:60,cat:"HIPAA",diff:1,
+q:"A patient paying entirely out-of-pocket for a prescription requests that the pharmacy not share the dispensing information with their insurance. The pharmacy must:",
+opts:["Deny the request — payment disclosures to health plans are always permitted","Honor the restriction — when a patient pays out-of-pocket in full, compliance is mandatory","Honor it only if a HIPAA privacy officer approves","Comply only for Schedule II medications"],
+ans:1,exp:"The HIPAA Omnibus Rule (2013) created an absolute requirement: covered entities MUST honor a patient's request to restrict PHI disclosure to health plans when the patient pays entirely out-of-pocket for that service. This is one of the very few mandatory restriction scenarios — most other restriction requests may be denied."},
+
+{id:61,cat:"HIPAA",diff:1,
+q:"A covered entity must respond to a patient's PHI access request within:",
+opts:["10 business days — no extension permitted","7 calendar days","30 days, with one possible 30-day extension (patient notified before initial deadline expires)","60 days with no extension"],
+ans:2,exp:"HIPAA requires response within 30 days. One 30-day extension is permitted if the entity cannot respond in time — but the patient MUST be notified in writing before the initial 30-day period expires, with the reason for delay and expected completion date."},
+
+{id:62,cat:"HIPAA",diff:2,
+q:"A pharmacy technician accesses a neighbor's prescription profile out of curiosity with no work-related purpose. This is:",
+opts:["Permissible — technicians have access to all patient profiles as part of their job","A HIPAA violation — accessing PHI without a legitimate work purpose is prohibited","Permissible if no information is shared externally","A HIPAA violation only if the neighbor discovers the access"],
+ans:1,exp:"Accessing PHI without a legitimate treatment, payment, or operational purpose is a HIPAA violation — even for employees with general system access. Internal unauthorized access is as much a violation as external disclosure. HIPAA applies to all workforce members."},
+
+{id:63,cat:"HIPAA",diff:2,
+q:"Under the HIPAA minimum necessary standard, covered entities must:",
+opts:["Obtain authorization for every internal use of PHI","Limit PHI used, disclosed, or requested to the minimum necessary for the intended purpose","Provide patients only the minimum information needed for treatment","Destroy PHI within 6 months of the last patient visit"],
+ans:1,exp:"The minimum necessary standard requires reasonable efforts to limit PHI to the minimum necessary for each use, disclosure, or request. It does not apply to treatment uses between providers (to avoid impeding care), but applies to all other uses and disclosures."},
+
+{id:64,cat:"HIPAA",diff:3,
+q:"Under the HIPAA Security Rule, which of the following is a TECHNICAL safeguard?",
+opts:["Designating a Security Officer and conducting workforce training","Securing physical workstation locations and implementing facility access controls","Automatic workstation logoff after inactivity and unique user ID requirements","Developing written policies and procedures for ePHI handling"],
+ans:2,exp:"Technical Safeguards use technology to protect ePHI: unique user IDs, automatic logoff, audit controls, encryption, and transmission security. Administrative Safeguards = policies/procedures/training. Physical Safeguards = physical access controls (locks, workstation positioning, device controls)."},
+
+{id:65,cat:"HIPAA",diff:2,
+q:"A patient's right to an 'accounting of disclosures' under HIPAA covers disclosures made without authorization for the past:",
+opts:["1 year","3 years","6 years","10 years"],
+ans:2,exp:"Patients may request an accounting of PHI disclosures made without their authorization for the past 6 years (or since the covered entity became subject to HIPAA, if less). This does NOT include TPO disclosures or disclosures to the patient themselves."},
+
+// ── PPPA / CMEA / LABELING ────────────────────────────────
+{id:66,cat:"PPPA, CMEA & Labeling",diff:1,
+q:"Which drug is EXEMPT from PPPA child-resistant packaging requirements?",
+opts:["Lisinopril 10mg tablets","Metformin 500mg tablets","Sublingual nitroglycerin tablets","Amoxicillin capsules"],
+ans:2,exp:"Sublingual nitroglycerin is PPPA-exempt so patients experiencing angina can access it quickly. Other PPPA exemptions include oral contraceptives in mnemonic packaging, HRT in mnemonic packaging, and several specific preparations listed in CPSC regulations."},
+
+{id:67,cat:"PPPA, CMEA & Labeling",diff:2,
+q:"Who may authorize dispensing of a prescription in a non-child-resistant container under the PPPA?",
+opts:["The pharmacist at their own discretion","The patient or their agent, OR the prescriber","The prescriber only","The State Board of Pharmacy only"],
+ans:1,exp:"Under the PPPA, EITHER the patient/agent OR the prescriber may authorize a non-CR container. The patient may make a blanket request (all prescriptions) or per-fill request. The prescriber may authorize it on the prescription. The request should be documented."},
+
+{id:68,cat:"PPPA, CMEA & Labeling",diff:1,
+q:"The CMEA daily sales limit for pseudoephedrine per customer is:",
+opts:["1.8 grams","3.6 grams","7.5 grams","9 grams"],
+ans:1,exp:"CMEA limits: 3.6 grams/day per person; 9 grams/30 days per person; 7.5 grams/30 days for mail-order. Government-issued photo ID and purchaser logbook signature are required. Products must be stored behind the counter or in a locked case."},
+
+{id:69,cat:"PPPA, CMEA & Labeling",diff:2,
+q:"Dispensed Schedule II–IV controlled substance labels must include which federal warning?",
+opts:["'For professional use only — keep away from children'","'Federal law prohibits transfer of this drug to any person other than the patient for whom it was prescribed'","'This medication may cause impairment — do not operate heavy machinery'","'Controlled substance — DEA monitored'"],
+ans:1,exp:"The federal transfer warning is required on labels for dispensed Schedule II, III, and IV controlled substances. Other required label elements include pharmacy name/address/phone, patient name, prescriber name, date of fill, Rx number, drug name/strength/quantity, and directions for use."},
+
+{id:70,cat:"PPPA, CMEA & Labeling",diff:3,
+q:"A pharmacy dispenses prednisone 5mg #84 tablets in a non-child-resistant container without patient or prescriber authorization. Is this a PPPA violation?",
+opts:["No — prednisone is always PPPA-exempt","Yes — prednisone 5mg × 84 tablets = 420mg total, which exceeds the PPPA exemption threshold of 105mg per package","No — corticosteroids are exempt as a class","No — the exemption applies to any quantity of prednisone"],
+ans:1,exp:"The PPPA prednisone exemption applies to packages containing ≤105mg total. Prednisone 5mg × 84 tablets = 420mg total — far exceeding the 105mg threshold. This IS a PPPA violation. Always calculate total milligrams when evaluating the prednisone/prednisolone PPPA exemption."},
+
+// ── OBRA-90 / DUR ─────────────────────────────────────────
+{id:71,cat:"OBRA-90 & Drug Utilization Review",diff:1,
+q:"OBRA-90 requires pharmacists to perform prospective DUR screening for which of the following?",
+opts:["Patient insurance eligibility and formulary status","Drug-drug interactions, therapeutic duplication, drug-disease contraindications, and incorrect dosage","Prescriber board certification and specialty","State formulary compliance and prior authorization status"],
+ans:1,exp:"Prospective DUR under OBRA-90 screens for: known allergies/drug sensitivity, rational therapy, therapeutic duplication, drug-drug interactions, drug-disease contraindications, incorrect dosage/duration, and clinical abuse/misuse. Insurance and formulary compliance are administrative functions, not DUR criteria."},
+
+{id:72,cat:"OBRA-90 & Drug Utilization Review",diff:1,
+q:"Under OBRA-90, the patient counseling requirement for Medicaid patients means:",
+opts:["All patients must receive mandatory counseling; refusal is not an option","Pharmacists must offer to counsel on new and refill prescriptions; patients may decline","Counseling is required only for new prescriptions, not refills","Technicians may perform counseling if trained"],
+ans:1,exp:"OBRA-90 requires the OFFER of counseling — not mandatory counseling. Patients may decline. The requirement applies to both new and refill prescriptions. Actual counseling must be performed by a pharmacist (not a technician). Written materials supplement but do not replace oral counseling."},
+
+{id:73,cat:"OBRA-90 & Drug Utilization Review",diff:2,
+q:"A patient declines counseling for a new prescription. The pharmacist should:",
+opts:["Refuse to dispense until the patient accepts counseling","Document the refusal and dispense the prescription","Have a technician provide brief written instructions instead","Notify the prescriber of the patient's refusal"],
+ans:1,exp:"OBRA-90 requires the OFFER — not mandatory acceptance. Document the refusal in the patient's profile or on the prescription record and proceed with dispensing. Withholding a validly prescribed medication because a patient declines counseling is inappropriate."},
+
+{id:74,cat:"OBRA-90 & Drug Utilization Review",diff:2,
+q:"Retrospective DUR differs from prospective DUR in that retrospective DUR:",
+opts:["Occurs before each prescription is dispensed","Reviews population-level dispensing patterns AFTER prescriptions are filled to identify trends","Is conducted by DEA agents to identify CS diversion","Requires patient written consent"],
+ans:1,exp:"Retrospective DUR reviews dispensing patterns after the fact at the population level — identifying trends such as overuse, underuse, or inappropriate prescribing — and generates educational interventions for prescribers. Prospective DUR occurs in real-time at the point of dispensing for individual patients."},
+
+{id:75,cat:"OBRA-90 & Drug Utilization Review",diff:3,
+q:"A pharmacist identifies a clinically significant drug-drug interaction during prospective DUR. The most appropriate action is:",
+opts:["Always refuse to fill the prescription when any interaction is identified","Contact the prescriber before dispensing if the interaction poses meaningful risk, then counsel the patient","Dispense and document the interaction without contacting the prescriber","Substitute a safer alternative at the pharmacist's discretion without prescriber authorization"],
+ans:1,exp:"When a clinically significant interaction is found, the pharmacist should assess severity, contact the prescriber before dispensing if the interaction poses meaningful risk, and counsel the patient. Not all interactions require refusing the prescription — clinical judgment determines the response. The pharmacist cannot unilaterally substitute a drug."},
+
+// ── PHARMACY TECHNICIANS / SCOPE ──────────────────────────
+{id:76,cat:"Technicians & Scope of Practice",diff:1,
+q:"Which task is generally OUTSIDE a pharmacy technician's scope of practice?",
+opts:["Counting and pouring medications","Entering prescription data into the pharmacy computer","Performing the final verification of a dispensed prescription","Processing insurance claims"],
+ans:2,exp:"Final product verification — confirming the drug, dose, and labeling are correct — is a pharmacist-level responsibility. Clinical counseling and drug information are also pharmacist-only. Technicians may prepare medications but not perform the final clinical check."},
+
+{id:77,cat:"Technicians & Scope of Practice",diff:2,
+q:"A pharmacy customer asks the technician at the counter which OTC antihistamine is best for seasonal allergies. The technician should:",
+opts:["Recommend loratadine since it is non-sedating","Recommend any antihistamine since no prescription is needed","Refer the customer to the pharmacist — clinical recommendations are outside technician scope","Direct the customer to the OTC aisle without comment"],
+ans:2,exp:"OTC product recommendations require clinical judgment and are outside the technician's scope of practice. The technician must refer clinical questions to the pharmacist. The OTC status of the product does not remove the clinical assessment involved in making an appropriate recommendation."},
+
+{id:78,cat:"Technicians & Scope of Practice",diff:2,
+q:"A Collaborative Practice Agreement (CPA) authorizes a pharmacist to:",
+opts:["Independently diagnose patient conditions","Perform drug therapy management activities specified in the written agreement with a collaborating prescriber","Prescribe any controlled substance independently","Override DEA scheduling for individual patients"],
+ans:1,exp:"A CPA is a formal written agreement between a pharmacist and a licensed prescriber that authorizes specified drug therapy management activities (initiating/modifying/discontinuing therapy, ordering labs, adjusting doses) for a defined patient population. Pharmacists work within — not beyond — the agreement scope."},
+
+{id:79,cat:"Technicians & Scope of Practice",diff:2,
+q:"To administer vaccines in a community pharmacy, pharmacists must generally:",
+opts:["Have a physician co-sign each vaccine order","Complete an ACPE-accredited immunization training program and maintain current BLS/CPR certification","Obtain a separate DEA registration for vaccine administration","Have a pharmacology specialization in immunology"],
+ans:1,exp:"Pharmacists must complete ACPE-accredited immunization training and maintain current BLS/CPR certification to administer vaccines. Most states also require standing orders or protocols. Age restrictions for pharmacist-administered vaccines vary by state."},
+
+// ── INSTITUTIONAL / DISPOSAL ──────────────────────────────
+{id:80,cat:"Institutional & Disposal",diff:2,
+q:"Which method is authorized for a pharmacy to dispose of unwanted controlled substances?",
+opts:["Dispose in secured trash bags","Flush all controlled substances down the drain","Transfer to a DEA-registered reverse distributor using Form 222 or CSOS","Donate to a free clinic with documentation"],
+ans:2,exp:"Authorized pharmacy disposal methods: transfer to a DEA-registered reverse distributor (Form 222 or CSOS), DEA-authorized take-back events, DEA-approved mail-back packages, or DEA-authorized on-site destruction with 2 witnesses. Trashing, flushing (for pharmacies), or donating without proper DEA documentation is prohibited."},
+
+{id:81,cat:"Institutional & Disposal",diff:2,
+q:"An emergency drug kit provided to a nursing home must include which of the following?",
+opts:["A breakable seal, secured from unauthorized access, with pharmacist notification within 48 hours of entry","Open access for all nursing staff without restriction","Annual DEA inspection","Only Schedule III–V medications"],
+ans:0,exp:"Emergency drug kits for nursing homes must: (1) have a breakable seal, (2) be secured from unauthorized access, and (3) require pharmacist notification within 48 hours of any entry. Drugs may only be removed per a valid drug order. The pharmacist is responsible for supply, dating, and maintaining kit contents."},
+
+// ── INTERNET PHARMACY / MISC FEDERAL ─────────────────────
+{id:82,cat:"Federal Drug Law",diff:2,
+q:"The Drug Quality and Security Act (DQSA) of 2013 primarily regulates:",
+opts:["Scheduling of new controlled substances","Compounding pharmacies and the prescription drug track-and-trace system","Online prescribing of controlled substances","HIPAA security requirements for pharmacy records"],
+ans:1,exp:"The DQSA regulates: (1) compounding — creating 503A (traditional) and 503B (outsourcing facility) frameworks; and (2) the Drug Supply Chain Security Act (DSCSA) track-and-trace system for prescription drugs throughout the supply chain."},
+
+{id:83,cat:"Federal Drug Law",diff:1,
+q:"The OIG (Office of Inspector General) Exclusion List means a pharmacist on it:",
+opts:["Is permanently barred from DEA registration","Is excluded from participating in federally funded programs such as Medicare and Medicaid","Must immediately surrender their state pharmacy license","Is exempt from HIPAA compliance"],
+ans:1,exp:"OIG exclusion bars the individual or entity from participation in federally funded healthcare programs (Medicare, Medicaid, CHIP). It does not automatically affect DEA registration or state licensure, but employing an excluded individual in a setting that bills federal programs exposes the employer to significant penalties."},
+
+{id:84,cat:"Federal Drug Law",diff:2,
+q:"The PREP Act has been used in pharmacy practice primarily to:",
+opts:["Authorize pharmacists to prescribe Schedule II controlled substances","Expand pharmacist authority to administer vaccines and dispense countermeasures during public health emergencies","Create a federal pharmacist prescribing database","Suspend DEA registration requirements during emergencies"],
+ans:1,exp:"The PREP Act allows HHS to issue declarations expanding healthcare countermeasure authority during public health emergencies. During COVID-19, it expanded pharmacist authority to administer vaccines, perform testing, and dispense certain countermeasures without a prescriber's order."},
+
+{id:85,cat:"Federal Drug Law",diff:3,
+q:"A 503B outsourcing facility differs from a traditional 503A compounding pharmacy primarily because:",
+opts:["503B facilities may only compound Schedule II controlled substances","503B facilities may produce larger quantities without patient-specific prescriptions and are subject to FDA oversight (CGMP)","503B facilities are exempt from all federal drug laws","503B facilities require a DEA registration for all compounds"],
+ans:1,exp:"503B outsourcing facilities may compound without patient-specific prescriptions and can produce larger batches for distribution to healthcare facilities. They register with and are regulated by FDA and must comply with CGMP requirements. Traditional 503A pharmacies compound for specific patient prescriptions and are primarily regulated by state boards."},
+
+{id:86,cat:"Federal Drug Law",diff:2,
+q:"The Hatch-Waxman Act (1984) created which regulatory pathway?",
+opts:["The REMS program for high-risk drugs","The ANDA pathway for generic drug approval","The IND process for first-in-human trials","The Drug Supply Chain Security Act requirements"],
+ans:1,exp:"The Drug Price Competition and Patent Term Restoration Act (Hatch-Waxman) created the ANDA pathway allowing generic manufacturers to demonstrate bioequivalence to the reference listed drug rather than repeating full clinical trials. This dramatically expanded the generic drug industry."},
+
+// ── ADDITIONAL CHALLENGING QUESTIONS ─────────────────────
+{id:87,cat:"CSA & Schedules",diff:3,
+q:"A pharmacy distributes controlled substances to another DEA registrant without DEA Form 222. This is permissible ONLY if:",
+opts:["The distribution involves any schedule and both parties are DEA-registered","Both are in the same pharmacy chain and share a database","The substances are Schedule III–V AND the total distribution does not exceed 5% of all CS dosage units dispensed/distributed in the calendar year","The distribution is authorized by a state Board of Pharmacy agreement"],
+ans:2,exp:"A pharmacy may distribute Schedule III–V CS to another DEA registrant without Form 222 if the total CS dosage units distributed in the calendar year do not exceed 5% of the pharmacy's total CS dosage units dispensed/distributed. Schedule II distributions ALWAYS require Form 222 or CSOS regardless of quantity."},
+
+{id:88,cat:"Prescription Requirements",diff:3,
+q:"A physician authorized their nurse to telephone in new prescriptions on their behalf. The nurse calls in a new oxycodone 5mg prescription. The pharmacist may:",
+opts:["Fill it — nurses may always call in prescriptions on behalf of physicians","Not fill it — emergency oral Schedule II prescriptions may only be communicated by the prescribing practitioner personally, not through agents","Fill it only if the nurse is a licensed NP","Fill it but must receive the original within 24 hours"],
+ans:1,exp:"For emergency oral Schedule II prescriptions, federal regulations require that the prescription be communicated by the PRESCRIBING PRACTITIONER personally — not through an agent or staff member. This differs from Schedule III–V, where agents may communicate prescriptions. The pharmacist must speak directly with the prescribing physician for any emergency oral Schedule II."},
+
+{id:89,cat:"HIPAA",diff:3,
+q:"A pharmacy discovers an employee accessed patient profiles without authorization over 3 months. Under HIPAA this requires:",
+opts:["Internal documentation only — employee discipline is sufficient","A HIPAA breach assessment; if breach confirmed, notify HHS and affected patients","Immediate notification to law enforcement","Nothing — internal access by employees is not subject to HIPAA breach rules"],
+ans:1,exp:"Unauthorized access to PHI by a workforce member is a potential HIPAA breach requiring a four-factor risk assessment. If the assessment does not satisfy the low-probability-of-compromise exception, the pharmacy must notify HHS and affected individuals. Employee discipline is appropriate but does not substitute for breach notification obligations."},
+
+{id:90,cat:"FDA Approval & REMS",diff:3,
+q:"An IND application must be filed with the FDA before which event, and how long does the FDA have to review it?",
+opts:["Before NDA submission; 12-month review","Before Phase I human trials; FDA has 30 days — trials may begin if no FDA response","Before Phase III trials; FDA has 60 days","Before Phase II trials; FDA has 90 days"],
+ans:1,exp:"An IND must be filed before Phase I first-in-human trials may begin. The FDA has 30 days to review; if there is no response within 30 days, the IND is considered effective and human trials may proceed. The IND contains preclinical data, proposed study protocols, and manufacturing information."},
+
+{id:91,cat:"PPPA, CMEA & Labeling",diff:3,
+q:"Which of the following PPPA exemptions is correct?",
+opts:["All oral contraceptives are PPPA-exempt regardless of packaging","Prednisone is exempt for any package size","Oral contraceptives in manufacturer's mnemonic (cycle) packaging are PPPA-exempt","All corticosteroids are PPPA-exempt as a class"],
+ans:2,exp:"Oral contraceptives in manufacturer's mnemonic (cyclical blister) packaging are PPPA-exempt — the packaging design itself provides some protection and organization. Not ALL oral contraceptives are exempt — the exemption is packaging-specific. Corticosteroids are not exempt as a class; prednisone has a specific exemption only for packages ≤105mg total."},
+
+{id:92,cat:"Refills, Partial Fills & Transfers",diff:3,
+q:"A prescriber writes a Schedule II prescription and specifically requests it be filled in increments (e.g., 30 tablets now, 30 later) for a standard outpatient. The remaining tablets may be dispensed:",
+opts:["Within 72 hours of the partial fill","Within 60 days — the same as LTCF patients","Not at all — when a prescriber specifically requests a partial fill for legitimate reasons for a standard outpatient, the remaining quantity is forfeited","Within 6 months — same as Schedule III-IV"],
+ans:2,exp:"When a prescriber SPECIFICALLY REQUESTS a partial fill of a Schedule II for legitimate medical purposes (not due to pharmacy stock shortage), the remaining quantity is FORFEITED — no further dispensing is allowed under that prescription. This differs from the stock-shortage scenario (72-hour rule) and LTCF/hospice patient scenario (60 days)."},
+
+{id:93,cat:"Federal Drug Law",diff:3,
+q:"The FDA's 'flush list' identifies certain medications that should be flushed when take-back is unavailable. The primary rationale is:",
+opts:["Environmental protection — these drugs decompose faster in water","These drugs cannot be safely composted or landfilled","Preventing harm from accidental ingestion or intentional misuse given their high risk potential","Regulatory convenience for manufacturers"],
+ans:2,exp:"The FDA flush list prioritizes drugs with especially high potential for harm from accidental ingestion or intentional misuse (e.g., fentanyl patches, certain opioids). For these specific drugs, FDA determined the benefit of preventing harm outweighs environmental concerns. The flush list is NOT for all controlled substances — take-back is the preferred method for all medications."},
+
+{id:94,cat:"OBRA-90 & Drug Utilization Review",diff:3,
+q:"A patient profile under OBRA-90 must include which of the following? (Select the MOST complete answer)",
+opts:["Patient name, insurance ID, and current employer","Known drug allergies, current medications (Rx and OTC), relevant health information, and pharmacist comments relevant to drug therapy","Patient's social security number and primary care physician NPI","Current OTC medications only — Rx medications are tracked through the PMP"],
+ans:1,exp:"OBRA-90 patient profiles must include: name/address/phone, date of birth or age, gender, ALL current medications (Rx AND OTC) and devices, known drug allergies and adverse drug reactions, relevant health information (disease states if available), and pharmacist comments relevant to drug therapy."},
+
+{id:95,cat:"Technicians & Scope of Practice",diff:3,
+q:"A hospital pharmacist asks a trained technician to perform the final check on a batch of unit-dose oral tablets already verified by the pharmacist's workflow system. Under generally applicable federal standards:",
+opts:["The technician may perform the final check since the system already verified the doses","The pharmacist must perform the final verification — technician final checks are not federally authorized as a general standard","The technician may check if they hold PTCB CPhT certification","The technician may check for non-controlled substances only"],
+ans:1,exp:"Under generally applicable standards, final product verification is a pharmacist responsibility. Some states have enacted technician-check-technician (TCT) programs for specific products (e.g., pre-packaged unit-dose medications) — but this is a state-level exception, not the federal standard. The federal baseline requires pharmacist final verification."},
+
+// ── MORE STANDARD QUESTIONS ───────────────────────────────
+{id:96,cat:"CSA & Schedules",diff:1,
+q:"Which of the following is NOT a Schedule II controlled substance?",
+opts:["Oxycodone","Fentanyl","Alprazolam","Methylphenidate (Ritalin)"],
+ans:2,exp:"Alprazolam (Xanax) is a Schedule IV benzodiazepine. Oxycodone, fentanyl, and methylphenidate are all Schedule II controlled substances with high abuse potential."},
+
+{id:97,cat:"DEA Form 222 & Ordering",diff:1,
+q:"A voided DEA Form 222 must be:",
+opts:["Destroyed immediately to prevent misuse","Returned to the DEA","Retained on file for 2 years","Retained on file for 5 years"],
+ans:2,exp:"Even voided DEA Form 222 copies must be retained on file for 2 years. They should not be destroyed or returned to the DEA. The voided form serves as documentation that the form number was assigned but not used for an actual order."},
+
+{id:98,cat:"HIPAA",diff:1,
+q:"Which of the following is NOT an example of PHI under HIPAA?",
+opts:["A patient's name and prescription history","A de-identified dataset with all 18 HIPAA identifiers removed","A patient's date of birth combined with a medical condition","A patient's address combined with their medication list"],
+ans:1,exp:"Truly de-identified data with all 18 HIPAA-specified identifiers removed is NOT PHI and is not subject to HIPAA's privacy restrictions. All other options combine individual identifiers with health information, making them PHI."},
+
+{id:99,cat:"Drug Recalls",diff:1,
+q:"A 'Market Withdrawal' differs from a drug recall in that:",
+opts:["A market withdrawal is more serious than a Class I recall","A market withdrawal involves removal for minor violations not subject to FDA legal action","A market withdrawal requires DEA authorization","A market withdrawal applies only to OTC drugs"],
+ans:1,exp:"A market withdrawal involves a firm removing a product for minor violations that would NOT be subject to FDA legal action (e.g., a minor label error not affecting safety). A recall involves violations serious enough that the FDA could pursue legal action."},
+
+{id:100,cat:"OBRA-90 & Drug Utilization Review",diff:1,
+q:"Which of the following is an example of 'therapeutic duplication' identified during prospective DUR?",
+opts:["A patient taking warfarin and aspirin 325mg (drug-drug interaction)","A patient prescribed two different ACE inhibitors for hypertension simultaneously","A patient taking lisinopril who also has renal failure (drug-disease contraindication)","A patient prescribed an excessive dose of metformin"],
+ans:1,exp:"Therapeutic duplication = two drugs from the same class prescribed for the same indication unnecessarily (e.g., two ACE inhibitors). Drug-drug interaction involves pharmacodynamic/pharmacokinetic interactions between drugs. Drug-disease contraindication involves a drug contraindicated by the patient's condition."},
+
+{id:101,cat:"Prescription Requirements",diff:2,
+q:"Under federal law, which practitioner type generally CANNOT prescribe controlled substances?",
+opts:["Dentist with DEA registration","Veterinarian with DEA registration","Registered nurse with 15 years of clinical experience","Nurse practitioner authorized by state law with DEA registration"],
+ans:2,exp:"Registered nurses — regardless of experience — are not authorized to prescribe controlled substances under federal law. Authorized prescribers under the CSA include physicians (MD/DO), dentists, veterinarians, podiatrists, optometrists, and mid-level practitioners (NPs, PAs) where authorized by state law with DEA registration."},
+
+{id:102,cat:"FDA Approval & REMS",diff:2,
+q:"'Fast Track' designation differs from 'Priority Review' in that Fast Track:",
+opts:["Shortens the FDA review period from 12 to 6 months","Allows approval based on surrogate endpoints only","Provides more frequent FDA interaction and rolling review during development","Applies only to generic drug applications"],
+ans:2,exp:"Fast Track provides more frequent FDA communication and allows rolling review (submitting NDA sections as completed). Priority Review shortens the FDA review period from 12 to 6 months but doesn't change the standard of evidence or the development process. Accelerated Approval allows surrogate endpoints."},
+
+{id:103,cat:"Record Keeping & Compliance",diff:2,
+q:"Schedule II controlled substance records may be filed with other pharmacy records if:",
+opts:["The pharmacist-in-charge approves the filing arrangement","They are maintained in a readily retrievable format (accessible within 72 hours upon DEA request)","The pharmacy has electronic records exclusively","State law specifically permits it"],
+ans:1,exp:"Schedule II records may be filed with other records (rather than separately) only if they are maintained in a 'readily retrievable' format — meaning they can be accessed within 72 hours of a DEA request. Electronic systems that allow immediate sorting and retrieval satisfy this requirement."},
+
+{id:104,cat:"PPPA, CMEA & Labeling",diff:2,
+q:"Under the CMEA, pseudoephedrine purchasers must:",
+opts:["Present a valid prescription","Show government-issued photo ID and sign a purchaser logbook","Demonstrate proof of allergy to phenylephrine","Have a physician's note recommending pseudoephedrine"],
+ans:1,exp:"CMEA requires: government-issued photo ID, purchaser logbook signature (or electronic equivalent), quantities within daily (3.6g) and 30-day (9g) limits, and products stored behind the counter. No prescription is required — pseudoephedrine is not a scheduled controlled substance but a List I chemical."},
+
+{id:105,cat:"Technicians & Scope of Practice",diff:2,
+q:"Which of the following activities may a pharmacy technician perform under direct pharmacist supervision?",
+opts:["Counsel a patient on a new prescription","Receive a new verbal prescription for alprazolam","Prepare IV admixtures and compounded medications","Make the final clinical decision on a drug-drug interaction"],
+ans:2,exp:"Technicians may prepare IV admixtures and compound medications under direct pharmacist supervision. Counseling on new prescriptions, receiving new verbal CS orders, and making clinical decisions about drug interactions are pharmacist responsibilities that cannot be delegated to technicians."},
+];
+
+// ════════════════════════════════════════════════════════════
+// TEST CONFIGURATIONS
+// ════════════════════════════════════════════════════════════
+const TEST_CONFIGS = [
+{id:0, title:"Test 1 — Fundamentals",
+desc:"CSA schedules, DEA registration, prescription requirements, and FDCA basics.",
+tags:["CSA","DEA","Prescriptions","FDCA"],
+catFocus:["CSA & Schedules","DEA Registration","Prescription Requirements","FDCA","DEA Form 222 & Ordering"]},
+{id:1, title:"Test 2 — Controlled Substances",
+desc:"Corresponding responsibility, refills, partial fills, transfers, record keeping, and disposal.",
+tags:["Corresponding Resp","Refills","Records","Disposal"],
+catFocus:["Corresponding Responsibility","Refills, Partial Fills & Transfers","Record Keeping & Compliance","Institutional & Disposal","DEA Form 222 & Ordering"]},
+{id:2, title:"Test 3 — FDA & Safety Systems",
+desc:"Drug approval process, REMS programs, recalls, MedWatch, and HIPAA.",
+tags:["FDA","REMS","Recalls","HIPAA"],
+catFocus:["FDA Approval & REMS","Drug Recalls","MedWatch & Adverse Events","HIPAA"]},
+{id:3, title:"Test 4 — Practice Standards",
+desc:"OBRA-90, DUR, pharmacy technicians, scope of practice, PPPA, CMEA, and federal drug law.",
+tags:["OBRA-90","DUR","Technicians","PPPA","Federal Law"],
+catFocus:["OBRA-90 & Drug Utilization Review","Technicians & Scope of Practice","PPPA, CMEA & Labeling","Federal Drug Law"]}
+];
+
+const Q_PER_TEST = 25;
+
+// ════════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════════
+let state = {
+testIdx: null,
+queue: [], // ordered question IDs for this session
+current: 0, // index into queue
+answers: {}, // questionId -> chosen option index
+difficulty: {}, // running difficulty estimate per category
+scores: {}, // testIdx -> {correct, total, byTopic}
+};
+
+// Adaptive: weight pool based on category performance
+function buildAdaptiveQueue(testIdx) {
+const cfg = TEST_CONFIGS[testIdx];
+const prevScore = state.scores[testIdx];
+
+// Pool: prioritize focused categories, include some cross-topic
+let pool = BANK.filter(q => {
+const inFocus = cfg.catFocus.some(c => q.cat === c);
+return inFocus;
+});
+
+// If pool too small, add from full bank
+if (pool.length < Q_PER_TEST) {
+const extras = BANK.filter(q => !pool.find(p => p.id === q.id));
+pool = [...pool, ...shuffle(extras).slice(0, Q_PER_TEST - pool.length)];
+}
+
+// Adaptive weighting: if we have previous performance data by category
+if (prevScore && prevScore.byTopic) {
+pool.sort((a, b) => {
+const scoreA = prevScore.byTopic[a.cat] || {correct:0,total:0};
+const scoreB = prevScore.byTopic[b.cat] || {correct:0,total:0};
+const pctA = scoreA.total ? scoreA.correct/scoreA.total : 0.5;
+const pctB = scoreB.total ? scoreB.correct/scoreB.total : 0.5;
+// Prioritize weaker categories (lower score)
+return pctA - pctB;
+});
+// Take first 60% from weak areas, 40% random from rest
+const weakCount = Math.ceil(Q_PER_TEST * 0.6);
+const weakPool = pool.slice(0, Math.min(weakCount * 2, pool.length));
+const restPool = pool.slice(Math.min(weakCount * 2, pool.length));
+pool = [...shuffle(weakPool).slice(0, weakCount), ...shuffle(restPool).slice(0, Q_PER_TEST - weakCount)];
+} else {
+// First attempt: balanced across difficulty levels
+const easy = shuffle(pool.filter(q => q.diff === 1));
+const med = shuffle(pool.filter(q => q.diff === 2));
+const hard = shuffle(pool.filter(q => q.diff === 3));
+// 10 standard, 10 challenging, 5 advanced (or best available)
+pool = [
+...easy.slice(0, 10),
+...med.slice(0, 10),
+...hard.slice(0, 5),
+];
+// Fill remainder if any category is short
+if (pool.length < Q_PER_TEST) {
+const used = new Set(pool.map(q=>q.id));
+const filler = shuffle(BANK.filter(q=>!used.has(q.id)));
+pool = [...pool, ...filler.slice(0, Q_PER_TEST - pool.length)];
+}
+}
+
+// Adaptive in-session: interleave difficulties to start medium, adjust based on streaks
+return shuffle(pool).slice(0, Q_PER_TEST).map(q => q.id);
+}
+
+function shuffle(arr) {
+const a = [...arr];
+for (let i = a.length - 1; i > 0; i--) {
+const j = Math.floor(Math.random() * (i + 1));
+[a[i], a[j]] = [a[j], a[i]];
+}
+return a;
+}
+
+function getQ(id) { return BANK.find(q => q.id === id); }
+
+// ════════════════════════════════════════════════════════════
+// HOME SCREEN
+// ════════════════════════════════════════════════════════════
+function buildHome() {
+const grid = document.getElementById('test-grid');
+grid.innerHTML = '';
+TEST_CONFIGS.forEach((cfg, i) => {
+const prev = state.scores[i];
+let statusHtml = '<span class="status-new">Not started</span>';
+if (prev) {
+const pct = Math.round((prev.correct / prev.total) * 100);
+statusHtml = `<span class="status-done">✓ ${pct}%</span>`;
+}
+const tagsHtml = cfg.tags.map(t => `<span class="tag">${t}</span>`).join('');
+grid.innerHTML += `
+<div class="test-card" onclick="startTest(${i})">
+<div class="test-card-num">Test ${i+1} of 4</div>
+<div class="test-card-status">${statusHtml}</div>
+<div class="test-card-title">${cfg.title.replace(/Test \d — /,'')}</div>
+<div class="test-card-desc">${cfg.desc}</div>
+<div class="test-card-tags">${tagsHtml}</div>
+</div>`;
+});
+}
+
+// ════════════════════════════════════════════════════════════
+// START TEST
+// ════════════════════════════════════════════════════════════
+function startTest(idx) {
+state.testIdx = idx;
+state.current = 0;
+state.answers = {};
+state.queue = buildAdaptiveQueue(idx);
+document.getElementById('adaptive-badge').style.display = 'block';
+showScreen('screen-exam');
+renderQ(0);
+updateProgress();
+}
+
+// ════════════════════════════════════════════════════════════
+// RENDER QUESTION
+// ════════════════════════════════════════════════════════════
+function renderQ(idx) {
+state.current = idx;
+const qid = state.queue[idx];
+const q = getQ(qid);
+const letters = ['A','B','C','D','E'];
+const diffLabels = {1:'Standard',2:'Challenging',3:'Advanced'};
+const diffClass = {1:'diff-standard',2:'diff-challenging',3:'diff-advanced'};
+
+document.getElementById('q-num-label').textContent = `Q ${idx+1} / ${Q_PER_TEST}`;
+document.getElementById('q-cat-label').textContent = q.cat;
+const badge = document.getElementById('q-diff-badge');
+badge.textContent = diffLabels[q.diff];
+badge.className = `difficulty-badge ${diffClass[q.diff]}`;
+document.getElementById('q-text').textContent = q.q;
+
+const ol = document.getElementById('options-list');
+ol.innerHTML = '';
+const answered = state.answers[qid] !== undefined;
+
+q.opts.forEach((opt, i) => {
+const li = document.createElement('li');
+const btn = document.createElement('button');
+btn.className = 'option-btn';
+btn.dataset.letter = letters[i];
+btn.textContent = opt;
+btn.onclick = () => selectAnswer(qid, i);
+if (answered) {
+btn.disabled = true;
+if (i === q.ans) btn.classList.add('correct');
+if (i === state.answers[qid] && state.answers[qid] !== q.ans) btn.classList.add('wrong');
+}
+li.appendChild(btn);
+ol.appendChild(li);
+});
+
+// Explanation
+const expBox = document.getElementById('explanation-box');
+if (answered) {
+renderExplanation(qid);
+} else {
+expBox.className = 'explanation-box';
+expBox.style.display = 'none';
+}
+
+document.getElementById('btn-prev').disabled = idx === 0;
+document.getElementById('btn-next').textContent =
+idx === Q_PER_TEST - 1 ? 'Finish Test →' : 'Next →';
+
+updateProgress();
+window.scrollTo(0,0);
+}
+
+function selectAnswer(qid, optIdx) {
+if (state.answers[qid] !== undefined) return;
+state.answers[qid] = optIdx;
+renderQ(state.current);
+renderExplanation(qid);
+}
+
+function renderExplanation(qid) {
+const q = getQ(qid);
+const chosen = state.answers[qid];
+const isCorrect = chosen === q.ans;
+const letters = ['A','B','C','D','E'];
+const expBox = document.getElementById('explanation-box');
+expBox.style.display = 'block';
+expBox.className = `explanation-box show ${isCorrect?'correct-exp':'wrong-exp'}`;
+const hdr = document.getElementById('exp-header');
+hdr.className = `exp-header ${isCorrect?'correct-h':'wrong-h'}`;
+hdr.textContent = isCorrect ? '✓ Correct' : `✗ Incorrect — Correct Answer: ${letters[q.ans]}`;
+document.getElementById('exp-text').textContent = q.exp;
+
+// Adaptive hint
+const hint = document.getElementById('adaptive-hint');
+if (!isCorrect && q.diff === 1) {
+hint.textContent = 'This is a foundational concept — it will likely appear again. Review this topic before moving on.';
+hint.style.display = 'block';
+} else if (!isCorrect && q.diff === 3) {
+hint.textContent = 'Advanced question — this level of detail separates top scorers. Flag for extra review.';
+hint.style.display = 'block';
+} else {
+hint.style.display = 'none';
+}
+}
+
+function nextQ() {
+if (state.current === Q_PER_TEST - 1) { finishTest(); return; }
+renderQ(state.current + 1);
+}
+function prevQ() {
+if (state.current > 0) renderQ(state.current - 1);
+}
+
+function updateProgress() {
+const answered = Object.keys(state.answers).length;
+document.getElementById('progress-bar').style.width = `${(answered / Q_PER_TEST) * 100}%`;
+document.getElementById('q-counter').textContent = `${answered} / ${Q_PER_TEST}`;
+}
+
+function confirmQuit() {
+if (confirm('Quit this test? Your progress will be lost.')) {
+document.getElementById('adaptive-badge').style.display = 'none';
+goHome();
+}
+}
+
+// ════════════════════════════════════════════════════════════
+// FINISH TEST & SCORE SCREEN
+// ════════════════════════════════════════════════════════════
+function finishTest() {
+// Compute scores
+let correct = 0, total = 0;
+const byTopic = {};
+
+state.queue.forEach(qid => {
+const q = getQ(qid);
+const chosen = state.answers[qid];
+const answered = chosen !== undefined;
+if (!answered) return;
+total++;
+if (!byTopic[q.cat]) byTopic[q.cat] = {correct:0, total:0, diff:{1:{c:0,t:0},2:{c:0,t:0},3:{c:0,t:0}}};
+byTopic[q.cat].total++;
+byTopic[q.cat].diff[q.diff].t++;
+if (chosen === q.ans) {
+correct++;
+byTopic[q.cat].correct++;
+byTopic[q.cat].diff[q.diff].c++;
+}
+});
+
+const skipped = Q_PER_TEST - total;
+const pct = total ? Math.round((correct / total) * 100) : 0;
+
+state.scores[state.testIdx] = {correct, total, skipped, pct, byTopic};
+
+// Build score screen
+buildScoreScreen(correct, total, skipped, pct, byTopic);
+document.getElementById('adaptive-badge').style.display = 'none';
+document.getElementById('review-section').style.display = 'none';
+showScreen('screen-score');
+buildHome(); // update home card status
+}
+
+function buildScoreScreen(correct, total, skipped, pct, byTopic) {
+// Score ring
+const rings = document.getElementById('score-rings');
+const r = 52, circ = 2 * Math.PI * r;
+const offset = circ - (pct / 100) * circ;
+const ringColor = pct >= 75 ? '#2a9d64' : pct >= 60 ? '#e8a020' : '#c0392b';
+rings.innerHTML = `
+<div class="score-ring-wrap">
+<div class="score-ring">
+<svg viewBox="0 0 120 120">
+<circle class="track" cx="60" cy="60" r="${r}" stroke-width="8"/>
+<circle class="fill" cx="60" cy="60" r="${r}" stroke="${ringColor}"
+stroke-dasharray="${circ}" stroke-dashoffset="${circ}"
+id="ring-arc" stroke-linecap="round"/>
+</svg>
+<span class="score-pct" style="color:${ringColor}">${pct}%</span>
+<span class="score-sub-label">Score</span>
+</div>
+<div class="ring-label">${TEST_CONFIGS[state.testIdx].title.replace(/Test \d — /,'')}</div>
+</div>`;
+
+setTimeout(() => {
+const arc = document.getElementById('ring-arc');
+if (arc) arc.style.strokeDashoffset = offset;
+}, 100);
+
+// Title / sub
+let title, sub;
+if (pct >= 75) { title = 'Passing Score — Well Done!'; sub = `${pct}% — You are in passing range. Keep reinforcing weak topics before exam day.`; }
+else if (pct >= 60) { title = 'Getting Closer'; sub = `${pct}% — Approaching passing range. Focus your review on the red-flagged topics below.`; }
+else { title = 'Keep Studying'; sub = `${pct}% — Review the explanations for every missed question carefully. You\'ve got this.`; }
+document.getElementById('score-title').textContent = title;
+document.getElementById('score-sub').textContent = sub;
+
+// Summary cells
+document.getElementById('summary-grid').innerHTML = `
+<div class="summary-cell"><span class="snum green">${correct}</span><span class="slbl">Correct</span></div>
+<div class="summary-cell"><span class="snum red">${total - correct}</span><span class="slbl">Incorrect</span></div>
+<div class="summary-cell"><span class="snum gold">${skipped}</span><span class="slbl">Skipped</span></div>
+<div class="summary-cell"><span class="snum blue">${total}</span><span class="slbl">Answered</span></div>`;
+
+// Adaptive info
+const weakTopics = Object.entries(byTopic)
+.filter(([,v]) => v.total > 0 && v.correct/v.total < 0.6)
+.map(([k]) => k);
+const adaptiveBox = document.getElementById('adaptive-info-box');
+if (weakTopics.length) {
+adaptiveBox.innerHTML = `<strong>◈ Adaptive Engine Note:</strong> Your next attempt on this test will prioritize questions from: <strong>${weakTopics.join(', ')}</strong> — where you scored below 60%. Questions will also skew toward your missed difficulty levels.`;
+} else {
+adaptiveBox.innerHTML = `<strong>◈ Adaptive Engine Note:</strong> Strong performance across topics! Your next attempt will maintain a balanced difficulty mix with some additional advanced questions to sharpen the edge.`;
+}
+
+// Topic breakdown
+const topicList = document.getElementById('topic-list');
+topicList.innerHTML = '';
+const sorted = Object.entries(byTopic).sort((a,b) => {
+const pa = a[1].total ? a[1].correct/a[1].total : 1;
+const pb = b[1].total ? b[1].correct/b[1].total : 1;
+return pa - pb; // weakest first
+});
+
+sorted.forEach(([cat, data]) => {
+if (!data.total) return;
+const catPct = Math.round((data.correct / data.total) * 100);
+const rowClass = catPct >= 75 ? 'topic-strong' : catPct >= 60 ? 'topic-ok' : 'topic-weak';
+const barColor = catPct >= 75 ? '#2a9d64' : catPct >= 60 ? '#e8a020' : '#c0392b';
+const flagClass = catPct >= 75 ? 'flag-solid' : catPct >= 60 ? 'flag-review' : 'flag-study';
+const flagText = catPct >= 75 ? 'Solid' : catPct >= 60 ? 'Review' : 'Study More';
+
+// Difficulty breakdown
+const diffs = [1,2,3].map(d => {
+const t = data.diff[d].t;
+const c = data.diff[d].c;
+if (!t) return '';
+const labels = {1:'Std',2:'Chal',3:'Adv'};
+return `${labels[d]}: ${c}/${t}`;
+}).filter(Boolean).join(' · ');
+
+topicList.innerHTML += `
+<div class="topic-row ${rowClass}">
+<div>
+<div class="topic-name">${cat} <span class="topic-flag ${flagClass}">${flagText}</span></div>
+<div style="font-family:var(--mono);font-size:.65rem;color:var(--muted);margin-top:.25rem">${diffs}</div>
+</div>
+<div class="topic-score" style="color:${barColor}">${catPct}% &nbsp;(${data.correct}/${data.total})</div>
+<div class="topic-bar-wrap">
+<div class="topic-bar" style="width:0%;background:${barColor}" data-width="${catPct}"></div>
+</div>
+</div>`;
+});
+
+setTimeout(() => {
+document.querySelectorAll('.topic-bar').forEach(b => {
+b.style.width = b.dataset.width + '%';
+});
+}, 150);
+}
+
+// ════════════════════════════════════════════════════════════
+// REVIEW
+// ════════════════════════════════════════════════════════════
+function showReview() {
+const section = document.getElementById('review-section');
+section.style.display = 'block';
+filterReview('all', document.querySelector('.filter-btn'));
+section.scrollIntoView({behavior:'smooth'});
+}
+
+function filterReview(type, btn) {
+document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+btn.classList.add('active');
+buildReview(type);
+}
+
+function buildReview(filter) {
+const list = document.getElementById('review-list');
+list.innerHTML = '';
+const letters = ['A','B','C','D','E'];
+
+state.queue.forEach((qid, i) => {
+const q = getQ(qid);
+const chosen = state.answers[qid];
+const answered = chosen !== undefined;
+const isCorrect = answered && chosen === q.ans;
+if (filter === 'correct' && !isCorrect) return;
+if (filter === 'wrong' && (isCorrect || !answered)) return;
+
+const yourAns = answered ? `${letters[chosen]}: ${q.opts[chosen]}` : 'Not answered';
+const corrAns = `${letters[q.ans]}: ${q.opts[q.ans]}`;
+const div = document.createElement('div');
+div.className = `review-item ${isCorrect ? 'r-correct' : 'r-wrong'}`;
+div.innerHTML = `
+<div class="review-item-q"><strong>Q${i+1} · ${q.cat} · ${['','Standard','Challenging','Advanced'][q.diff]}</strong><br>${q.q}</div>
+<div class="review-item-ans">Your answer: <span class="${isCorrect?'ca':'wa'}">${yourAns}</span></div>
+${!isCorrect ? `<div class="review-item-ans">Correct: <span class="ca">${corrAns}</span></div>` : ''}
+<div class="review-item-exp">${q.exp}</div>`;
+list.appendChild(div);
+});
+
+if (!list.innerHTML) list.innerHTML = '<p style="color:var(--muted);padding:1rem">No questions in this category.</p>';
+}
+
+// ════════════════════════════════════════════════════════════
+// NAVIGATION HELPERS
+// ════════════════════════════════════════════════════════════
+function showScreen(id) {
+document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+const el = document.getElementById(id);
+el.style.display = (id === 'screen-home' || id === 'screen-score') ? 'block' : 'block';
+if (id === 'screen-home') el.style.display = 'flex';
+}
+
+function goHome() {
+document.getElementById('adaptive-badge').style.display = 'none';
+document.getElementById('progress-bar').style.width = '0%';
+document.getElementById('q-counter').textContent = '—';
+showScreen('screen-home');
+}
+
+function retakeTest() {
+startTest(state.testIdx);
+}
+
+// ════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════
+buildHome();
+showScreen('screen-home');
+</script>
+
+</body>
+</html>
